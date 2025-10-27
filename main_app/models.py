@@ -36,3 +36,15 @@ class Material(models.Model):
     
     def __str__(self):
         return f"{self.name} ({self.amount} {self.unit})"
+    
+    
+    
+class Schedule(models.Model):
+    plant = models.ForeignKey(Plant, on_delete=models.CASCADE, related_name='schedules')
+    task_name = models.CharField(max_length=100)
+    frequency_days = models.IntegerField()
+    last_done = models.DateField(blank=True, null=True)
+    next_due = models.DateField()
+    
+    def __str__(self):
+        return f"{self.task_name} for {self.plant.name}"
