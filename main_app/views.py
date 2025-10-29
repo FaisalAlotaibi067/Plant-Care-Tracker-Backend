@@ -62,4 +62,20 @@ class MaintenanceList(APIView):
             return Response(serializer.data, status=status.HTTP_201_CREATED)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
     
+    
+    
+class MaterialList(APIView):
+    def get(self, request, maintenance_id):
+        materials = Material.objects.filter(maintenance=maintenance_id)
+        serializer = MaterialSerializer(materials, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+    
+    def post(self, request, maintenance_id):
+        maintenance = get_object_or_404(Maintenance, id=maintenance_id)
+        serializer = MaterialSerializer(data=request.data)
+        if serializer.is_valid():
+            serializer.save(maintenance=maintenance)
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)          
+    
         
