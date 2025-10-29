@@ -76,6 +76,25 @@ class MaterialList(APIView):
         if serializer.is_valid():
             serializer.save(maintenance=maintenance)
             return Response(serializer.data, status=status.HTTP_201_CREATED)
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)          
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST) 
+    
+    
+    
+class ScheduleList(APIView):
+    def get(self, request, plant_id):
+        schedules = Schedule.objects.filter(plant=plant_id)
+        serializer = ScheduleSerializer(schedules, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+        
+        
+    def post(self, request, plant_id):
+        plant = get_object_or_404(Plant, id=plant_id)
+        serializer = ScheduleSerializer(data=request.data)
+        if serializer.is_valid():
+            serializer.save(plant=plant)
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+            
+        
     
         

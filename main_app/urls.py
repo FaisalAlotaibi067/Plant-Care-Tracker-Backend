@@ -7,4 +7,6 @@ path('plants/', views.PlantList.as_view(), name='plant-list'),
 path('plants/<int:plant_id>/', views.PlantDetail.as_view(), name='plant-detail'),
 path('plants/<int:plant_id>/maintenances/', views.MaintenanceList.as_view(), name='maintenance-list'),
 path('maintenance/<int:maintenance_id>/materials/', views.MaterialList.as_view(), name='material-list'),
+path('plants/<int:plant_id>/schedules/', views.ScheduleList.as_view(), name='schedule-list'),
+
 ]
