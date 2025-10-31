@@ -15,12 +15,14 @@ User = get_user_model()
 
 
 class Home(APIView):
+    permission_classes = [AllowAny]
     def get(self, request):
         return Response({"message":"Hello API"})
     
     
     
 class PlantList(APIView):
+    permission_classes = [AllowAny]
     def get(self, request):
         plants_list = Plant.objects.all()
         serializer = PlantSerializer(plants_list, many=True)
@@ -36,6 +38,7 @@ class PlantList(APIView):
     
     
 class PlantDetail(APIView):
+    permission_classes = [AllowAny]
     def get(self, request, plant_id):
         plant = get_object_or_404(Plant, id=plant_id)
         serializer = PlantSerializer(plant)
@@ -57,6 +60,7 @@ class PlantDetail(APIView):
     
     
 class MaintenanceList(APIView):
+    permission_classes = [AllowAny]
     def get(self, request, plant_id):
         maintenances = Maintenance.objects.filter(plant=plant_id)
         serializer = MaintenanceSerializer(maintenances, many=True)
@@ -73,6 +77,7 @@ class MaintenanceList(APIView):
     
     
 class MaterialList(APIView):
+    permission_classes = [AllowAny]
     def get(self, request, maintenance_id):
         materials = Material.objects.filter(maintenance=maintenance_id)
         serializer = MaterialSerializer(materials, many=True)
@@ -89,6 +94,7 @@ class MaterialList(APIView):
     
     
 class ScheduleList(APIView):
+    permission_classes = [AllowAny]
     def get(self, request, plant_id):
         schedules = Schedule.objects.filter(plant=plant_id)
         serializer = ScheduleSerializer(schedules, many=True)
