@@ -34,6 +34,7 @@ class PlantList(APIView):
         if serializer.is_valid():
             serializer.save()
             return Response(serializer.data, status=status.HTTP_201_CREATED)
+        print(serializer.errors)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
     
     
@@ -60,20 +61,18 @@ class PlantDetail(APIView):
     
     
 class MaintenanceList(APIView):
-    permission_classes = [AllowAny]
     def get(self, request, plant_id):
-        maintenances = Maintenance.objects.filter(plant=plant_id)
+        maintenances = Maintenance.objects.filter(plant_id=plant_id)
         serializer = MaintenanceSerializer(maintenances, many=True)
-        return Response(serializer.data, status=status.HTTP_200_OK)
-    
+        return Response(serializer.data)
+
     def post(self, request, plant_id):
-        plant = get_object_or_404(Plant, id=plant_id)
         serializer = MaintenanceSerializer(data=request.data)
         if serializer.is_valid():
-            serializer.save(plant=plant)
+            serializer.save(plant_id=plant_id)
             return Response(serializer.data, status=status.HTTP_201_CREATED)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-    
+
     
     
 class MaterialList(APIView):
