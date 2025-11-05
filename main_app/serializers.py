@@ -3,9 +3,11 @@ from .models import Plant, Maintenance, Material, Schedule
 
 
 class ScheduleSerializer(serializers.ModelSerializer):
+    plant_name = serializers.CharField(source='plant.name', read_only=True)
     class Meta:
         model = Schedule
-        fields = '__all__'
+        fields = ['id', 'plant', 'plant_name', 'task_name', 'frequency_days', 'last_done', 'next_due']
+
 
 
 

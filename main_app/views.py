@@ -15,16 +15,16 @@ User = get_user_model()
 
 
 class Home(APIView):
-    permission_classes = [AllowAny]
+    permission_classes = [IsAuthenticated]
     def get(self, request):
         return Response({"message":"Hello API"})
     
     
     
 class PlantList(APIView):
-    permission_classes = [AllowAny]
+    permission_classes = [IsAuthenticated]
     def get(self, request):
-        plants_list = Plant.objects.all()
+        plants_list = Plant.objects.filter(owner=request.user)
         serializer = PlantSerializer(plants_list, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
     
@@ -32,21 +32,21 @@ class PlantList(APIView):
     def post(self, request):
         serializer = PlantSerializer(data=request.data)
         if serializer.is_valid():
-            serializer.save()
+            serializer.save(owner=request.user)
             return Response(serializer.data, status=status.HTTP_201_CREATED)
         print(serializer.errors)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
     
     
 class PlantDetail(APIView):
-    permission_classes = [AllowAny]
+    permission_classes = [IsAuthenticated]
     def get(self, request, plant_id):
-        plant = get_object_or_404(Plant, id=plant_id)
+        plant = get_object_or_404(Plant, id=plant_id, owner=request.user)
         serializer = PlantSerializer(plant)
         return Response(serializer.data, status=status.HTTP_200_OK)
     
     def put(self, request, plant_id):
-        plant = get_object_or_404(Plant, id=plant_id)
+        plant = get_object_or_404(Plant, id=plant_id, owner=request.user)
         serializer = PlantSerializer(plant, data=request.data)
         if serializer.is_valid():
             serializer.save()
@@ -54,13 +54,14 @@ class PlantDetail(APIView):
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
     
     def delete(self, request, plant_id):
-        plant = get_object_or_404(Plant, id=plant_id)
+        plant = get_object_or_404(Plant, id=plant_id, owner=request.user)
         plant.delete()
         return Response({"message": "Plant deleted successfully"}, status=status.HTTP_204_NO_CONTENT)
     
     
     
 class MaintenanceList(APIView):
+    permission_classes = [IsAuthenticated]
     def get(self, request, plant_id):
         maintenances = Maintenance.objects.filter(plant_id=plant_id)
         serializer = MaintenanceSerializer(maintenances, many=True)
@@ -76,7 +77,7 @@ class MaintenanceList(APIView):
     
     
 class MaterialList(APIView):
-    permission_classes = [AllowAny]
+    permission_classes = [IsAuthenticated]
     def get(self, request, maintenance_id):
         materials = Material.objects.filter(maintenance=maintenance_id)
         serializer = MaterialSerializer(materials, many=True)
@@ -93,7 +94,7 @@ class MaterialList(APIView):
     
     
 class ScheduleList(APIView):
-    permission_classes = [AllowAny]
+    permission_classes = [IsAuthenticated]
     def get(self, request, plant_id):
         schedules = Schedule.objects.filter(plant=plant_id)
         serializer = ScheduleSerializer(schedules, many=True)
@@ -107,8 +108,18 @@ class ScheduleList(APIView):
             serializer.save(plant=plant)
             return Response(serializer.data, status=status.HTTP_201_CREATED)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-            
-        
+
+
+
+class AllSchedules(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        schedules = Schedule.objects.filter(plant__owner=request.user).order_by('-next_due')
+        serializer = ScheduleSerializer(schedules, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)            
+
+
     
 class SignupUserView(APIView):
     permission_classes = [AllowAny]

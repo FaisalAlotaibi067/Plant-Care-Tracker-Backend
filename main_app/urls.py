@@ -11,5 +11,6 @@ path('maintenance/<int:maintenance_id>/materials/', views.MaterialList.as_view()
 path('plants/<int:plant_id>/schedules/', views.ScheduleList.as_view(), name='schedule-list'),
 path('login/', TokenObtainPairView.as_view(), name='login'),
 path('token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
-path('signup/', views.SignupUserView.as_view(), name='signup')
+path('signup/', views.SignupUserView.as_view(), name='signup'),
+path('schedules/', views.AllSchedules.as_view(), name='all-schedules'),
 ]

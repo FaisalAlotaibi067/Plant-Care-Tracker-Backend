@@ -1,0 +1,47 @@
+services:
+  plantcare_db:
+    image: postgres
+    container_name: plantcare_db
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    environment:
+      POSTGRES_USER: plant_admin
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: plantcare
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: plantcare_backend
+    command: >
+      bash -c "
+        python manage.py makemigrations &&
+        python manage.py migrate &&
+        python manage.py runserver 0.0.0.0:8000"
+    volumes:
+      - ./:/usr/src/backend/
+    ports:
+      - "8000:8000"
+    env_file:
+      - ./.env
+    depends_on:
+      - plantcare_db
+
+  frontend:
+    build:
+      context: ../plant-care-tracker-frontend/
+      dockerfile: Dockerfile
+    container_name: plantcare_frontend
+    ports:
+      - "5173:5173"
+    volumes:
+      - ../plant-care-tracker-frontend:/app
+      - /app/node_modules
+    environment:
+      - NODE_ENV=development
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:
